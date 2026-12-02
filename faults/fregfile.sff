@@ -1,0 +1,7 @@
+FaultGenerate
+{
+    # Stuck-at 0 and 1 on every cell pin of the floating-point register file
+    # (fregfile in the FPU, \fpu.fpu : 32 registers, one write and three read ports).
+    # Escaped identifiers end with a space (Z01X manual, "Escaped Name Examples").
+    NA [0,1] { PORT "wallypipelinedcore_gate.\fpu.fpu .fregfile.**" }
+}
