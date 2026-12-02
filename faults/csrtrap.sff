@@ -1,0 +1,13 @@
+FaultGenerate
+{
+    # Stuck-at 0 and 1 on every cell pin of the privileged unit (\priv.priv ) except
+    # its counters: machine CSRs (csr.csrm, csr.csrsr, csr.csri and the CSR read and
+    # write logic), trap logic (trap), privileged instruction decoder (pmd), privilege
+    # mode (privmode). The counters are the task counters. Escaped identifiers end
+    # with a space; Exclude: Z01X manual, "Exclude Block".
+    NA [0,1] { PORT "wallypipelinedcore_gate.\priv.priv .**" }
+    Exclude
+    {
+        * [*] {[*] "wallypipelinedcore_gate.\priv.priv .csr.counters.**"}
+    }
+}
