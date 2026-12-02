@@ -1,0 +1,8 @@
+FaultGenerate
+{
+    # Stuck-at 0 and 1 on every cell pin of the fused multiply-add unit (fma in the
+    # FPU, \fpu.fpu : multiplier, exponent adder, alignment, adder, leading-zero
+    # anticipator, sign). Escaped identifiers end with a space (Z01X manual, "Escaped
+    # Name Examples").
+    NA [0,1] { PORT "wallypipelinedcore_gate.\fpu.fpu .fma.**" }
+}
