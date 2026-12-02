@@ -1,0 +1,16 @@
+FaultGenerate
+{
+    # Stuck-at 0 and 1 on every cell pin of the FPU (\fpu.fpu ) outside the units of
+    # the other FPU tasks: decoder (fctrl), unpacking, conversions (fcvt), comparisons
+    # (fcmp), sign injection, classification, hazard logic, operand multiplexers and
+    # pipeline registers. Escaped identifiers end with a space; Exclude: Z01X manual,
+    # "Exclude Block".
+    NA [0,1] { PORT "wallypipelinedcore_gate.\fpu.fpu .**" }
+    Exclude
+    {
+        * [*] {[*] "wallypipelinedcore_gate.\fpu.fpu .fdivsqrt.**"}
+        * [*] {[*] "wallypipelinedcore_gate.\fpu.fpu .fregfile.**"}
+        * [*] {[*] "wallypipelinedcore_gate.\fpu.fpu .fma.**"}
+        * [*] {[*] "wallypipelinedcore_gate.\fpu.fpu .postprocess.**"}
+    }
+}
