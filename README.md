@@ -85,11 +85,13 @@ work the same way (`CONFIG=m`, with its own reference netlist).
 
 | `CONFIG` | Core | Name in CVW | Tasks (`tests/<task>/`, `faults/<task>.sff`) |
 |---|---|---|---|
-| `base` | RV32I + Zicsr, user mode, no caches, no PMP | `syn_polito_rv32e` | `regfile`, `control`, `fetch`, `loadstore` |
+| `base` | RV32I + Zicsr, user mode, no caches, no PMP | `syn_polito_rv32e` | `regfile`, `control`, `fetch`, `loadstore`, `csrtrap` |
 | `m` | `base` + M (multiply and divide) | `syn_polito_rv32im` | `mul`, `div` |
 | `c` | `base` + Zca, Zcb (compressed instructions) | `syn_polito_rv32ic` | `compressed` |
 | `b` | `base` + Zba, Zbb, Zbc, Zbs (bit manipulation) | `syn_polito_rv32ib` | `zbbzbc`, `zbazbs` |
 | `crypto` | `base` + Zknd, Zkne, Zknh (scalar cryptography) | `syn_polito_rv32ik` | `zkn` |
+| `f` | `base` + F (single-precision floating point) | `syn_polito_rv32if` | `fdivsqrt`, `fregfile`, `fma`, `fpost`, `fmisc` |
+| `cnt` | `base` + Zicntr, Zihpm (counters) | `syn_polito_rv32icnt` | `counters` |
 
 The `alu/` tests are the model tests of the lab (adder and shifter); they run on
 every configuration.

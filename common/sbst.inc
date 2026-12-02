@@ -90,4 +90,73 @@ __sbst_name_\name:
     xor  a0, a0, \reg
 .endm
 
+/* Floating point. After reset mstatus.FS is Off and every F or D instruction
+ * traps. Between SBST_FPU_BEGIN and SBST_FPU_END the FPU is on; SBST_FPU_END
+ * puts back mstatus.FS and fcsr (rounding mode and flags) as they were. The pair
+ * keeps 16 bytes on the stack: leave sp as you found it between the two.
+ * Both clobber t5 and t6. */
+.macro SBST_FPU_BEGIN
+    addi sp, sp, -16
+    csrr t5, mstatus
+    sw   t5, 0(sp)
+    li   t6, 0x6000             /* mstatus.FS = Dirty */
+    csrs mstatus, t6
+    frcsr t5
+    sw   t5, 4(sp)
+.endm
+
+.macro SBST_FPU_END
+    lw   t5, 4(sp)
+    fscsr t5
+    li   t6, 0x6000
+    csrc mstatus, t6
+    lw   t5, 0(sp)
+    and  t5, t5, t6
+    csrs mstatus, t5
+    addi sp, sp, 16
+.endm
+
+/* Traps. A test that makes the core trap on purpose (ecall, ebreak, an illegal
+ * instruction, a misaligned access...) installs its own handler between
+ * SBST_TRAP_BEGIN and SBST_TRAP_END: the first saves mtvec on the stack (16
+ * bytes: leave sp as you found it between the two) and points it to the
+ * handler, the second puts mtvec back, as sbst_call.S requires. Both clobber t5.
+ *
+ * SBST_TRAP_SKIP_HANDLER name defines a ready-made handler (in the code section
+ * of the test, after its routine): it adds mcause to the signature register a0
+ * with SBST_SIG, writes mtval into t4, skips the instruction that trapped (2 or
+ * 4 bytes) and returns with mret. It clobbers t3, t4, t5, t6. mret leaves the
+ * core in the privilege mode found in mstatus.MPP: machine mode, unless the test
+ * changed it (and mstatus.MPP then holds the least privileged mode). */
+.macro SBST_TRAP_BEGIN handler
+    addi sp, sp, -16
+    csrr t5, mtvec
+    sw   t5, 0(sp)
+    la   t5, \handler
+    csrw mtvec, t5
+.endm
+
+.macro SBST_TRAP_END
+    lw   t5, 0(sp)
+    csrw mtvec, t5
+    addi sp, sp, 16
+.endm
+
+.macro SBST_TRAP_SKIP_HANDLER name
+    .balign 4
+\name:
+    csrr t3, mcause
+    SBST_SIG t3
+    csrr t4, mtval
+    csrr t3, mepc
+    lhu  t5, 0(t3)              /* low half of the instruction that trapped */
+    andi t5, t5, 3
+    li   t6, 3
+    addi t3, t3, 2
+    bne  t5, t6, 1f             /* compressed: 2 bytes */
+    addi t3, t3, 2              /* otherwise 4 */
+1:  csrw mepc, t3
+    mret
+.endm
+
 #endif
