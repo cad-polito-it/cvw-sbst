@@ -3,11 +3,13 @@
  * no loop.
  *
  * The six CSR instructions on mscratch (saved first and restored at the end),
- * two read-only CSRs, mstatus.MIE set and cleared, then one trap of each kind a
- * program can cause on purpose: ecall, ebreak, an illegal instruction (an opcode this
- * core does not implement), a misaligned load and a misaligned store. The traps go to
- * a handler of the test (SBST_TRAP_BEGIN, sbst.inc), which adds mcause to the
- * signature, skips the instruction and returns with mret. */
+ * two read-only CSRs, mstatus.MIE set, cleared and put back as found, then one
+ * trap of each kind a program can cause on purpose: ecall, ebreak, an illegal
+ * instruction (an opcode this core does not implement), a misaligned load and a
+ * misaligned store. The traps go to a handler of the test (SBST_TRAP_BEGIN,
+ * sbst.inc), which adds mcause to the signature, skips the instruction and
+ * returns with mret; SBST_TRAP_END puts back mtvec and the CSRs that the traps
+ * overwrote (mepc, mcause, mtval, mstatus.MPP and MPIE). */
 #include "sbst.inc"
 
 SBST_BEGIN
@@ -34,10 +36,12 @@ SBST_BEGIN
     SBST_SIG a3
     csrr   a3, mhartid          /* read-only: 0 */
     SBST_SIG a3
-    csrrsi a3, mstatus, 8       /* mstatus.MIE = 1 (mie is 0: no interrupt) */
-    csrrci a3, mstatus, 8       /* back to 0; a3 has MIE set */
+    csrrsi a4, mstatus, 8       /* mstatus.MIE = 1 (mie is 0: no interrupt); a4 = as found */
+    csrrci a3, mstatus, 8       /* MIE = 0; a3 has MIE set */
     andi   a3, a3, 8
     SBST_SIG a3
+    andi   a4, a4, 8            /* MIE back as found */
+    csrs   mstatus, a4
 
     ecall                       /* mcause 11 */
     ebreak                      /* mcause 3 */

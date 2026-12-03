@@ -5,15 +5,22 @@
  * performance counters 3-6 count branches, jumps, returns and wrong branch
  * predictions, each only while its mhpmevent register is not zero; mcountinhibit
  * stops a counter. A counter's value depends on when the test runs: sign
- * differences between two reads, never a value read once. mhpmevent3-6 and
- * mcountinhibit are saved first and restored at the end. Needs Zicntr and Zihpm
- * (test.mk). */
+ * differences between two reads, never a value read once. Every CSR the example
+ * writes is saved first and restored at the end: mcountinhibit, mhpmevent3-6 and
+ * the counters mhpmcounter3-6 with their upper halves (mhpmcounter3h-6h), written
+ * back while they are stopped. mcountinhibit is cleared for the counters used, so
+ * that what the caller left in it does not change the signature. Needs Zicntr and
+ * Zihpm (test.mk). */
 #include "sbst.inc"
 
 SBST_BEGIN
     SBST_SIG_INIT
-    addi   sp, sp, -32
+    addi   sp, sp, -64
     sw     ra, 0(sp)
+    csrr   t0, mcountinhibit    /* save mcountinhibit, then stop counters 3-6 */
+    sw     t0, 20(sp)
+    li     t1, 0x78
+    csrs   mcountinhibit, t1
     csrr   t0, mhpmevent3
     sw     t0, 4(sp)
     csrr   t0, mhpmevent4
@@ -22,9 +29,25 @@ SBST_BEGIN
     sw     t0, 12(sp)
     csrr   t0, mhpmevent6
     sw     t0, 16(sp)
-    csrr   t0, mcountinhibit
-    sw     t0, 20(sp)
+    csrr   t0, mhpmcounter3     /* save the counters, both halves */
+    sw     t0, 24(sp)
+    csrr   t0, mhpmcounter3h
+    sw     t0, 28(sp)
+    csrr   t0, mhpmcounter4
+    sw     t0, 32(sp)
+    csrr   t0, mhpmcounter4h
+    sw     t0, 36(sp)
+    csrr   t0, mhpmcounter5
+    sw     t0, 40(sp)
+    csrr   t0, mhpmcounter5h
+    sw     t0, 44(sp)
+    csrr   t0, mhpmcounter6
+    sw     t0, 48(sp)
+    csrr   t0, mhpmcounter6h
+    sw     t0, 52(sp)
 
+    li     t1, 0x7d             /* cycle, instret and counters 3-6 running */
+    csrc   mcountinhibit, t1
     li     t0, 1                /* enable counters 3-6 and clear them */
     csrw   mhpmevent3, t0
     csrw   mhpmevent4, t0
@@ -74,8 +97,24 @@ SBST_BEGIN
     csrr   a3, mhpmcounter3
     SBST_SIG a3
 
-    lw     t0, 20(sp)
-    csrw   mcountinhibit, t0
+    li     t1, 0x78             /* stop counters 3-6 and put them back */
+    csrs   mcountinhibit, t1
+    lw     t0, 24(sp)
+    csrw   mhpmcounter3, t0
+    lw     t0, 28(sp)
+    csrw   mhpmcounter3h, t0
+    lw     t0, 32(sp)
+    csrw   mhpmcounter4, t0
+    lw     t0, 36(sp)
+    csrw   mhpmcounter4h, t0
+    lw     t0, 40(sp)
+    csrw   mhpmcounter5, t0
+    lw     t0, 44(sp)
+    csrw   mhpmcounter5h, t0
+    lw     t0, 48(sp)
+    csrw   mhpmcounter6, t0
+    lw     t0, 52(sp)
+    csrw   mhpmcounter6h, t0
     lw     t0, 16(sp)
     csrw   mhpmevent6, t0
     lw     t0, 12(sp)
@@ -84,7 +123,9 @@ SBST_BEGIN
     csrw   mhpmevent4, t0
     lw     t0, 4(sp)
     csrw   mhpmevent3, t0
+    lw     t0, 20(sp)           /* last: the counters start again as found */
+    csrw   mcountinhibit, t0
     lw     ra, 0(sp)
-    addi   sp, sp, 32
+    addi   sp, sp, 64
     ret
 SBST_END

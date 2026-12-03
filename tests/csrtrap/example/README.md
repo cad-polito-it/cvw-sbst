@@ -8,6 +8,6 @@ Start from here, run it, grade it, then vary it.
 
 | Configuration | Cycles | Fault list | Coverage (prime faults) |
 |---|---|---|---|
-| `base` | 684 | `faults/csrtrap.sff`, 8374 prime faults (15496 in all) | 39.92 %, alone (`TESTS=csrtrap/example`, whole program 1667 cycles) |
+| `base` | 812 | `faults/csrtrap.sff`, 8374 prime faults (15496 in all) | 42.05 %, alone (`TESTS=csrtrap/example`, whole program 1795 cycles) |
 
 Numbers measured on the reference netlist of `base`; the baselines of the task are in its issue.
