@@ -8,6 +8,6 @@ Start from here, run it, grade it, then vary it.
 
 | Configuration | Cycles | Fault list | Coverage (prime faults) |
 |---|---|---|---|
-| `cnt` | 738 | `faults/counters.sff`, 15536 prime faults (28926 in all) | 32.81 %, alone (`TESTS=counters/example`, whole program 1721 cycles) |
+| `cnt` | 788 | `faults/counters.sff`, 15536 prime faults (28926 in all) | 33.18 %, alone (`TESTS=counters/example`, whole program 1771 cycles) |
 
 Numbers measured on the reference netlist of `cnt`; the baselines of the task are in its issue.

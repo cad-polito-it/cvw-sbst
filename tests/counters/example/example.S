@@ -5,12 +5,15 @@
  * performance counters 3-6 count branches, jumps, returns and wrong branch
  * predictions, each only while its mhpmevent register is not zero; mcountinhibit
  * stops a counter. A counter's value depends on when the test runs: sign
- * differences between two reads, never a value read once. Every CSR the example
- * writes is saved first and restored at the end: mcountinhibit, mhpmevent3-6 and
- * the counters mhpmcounter3-6 with their upper halves (mhpmcounter3h-6h), written
- * back while they are stopped. mcountinhibit is cleared for the counters used, so
- * that what the caller left in it does not change the signature. Needs Zicntr and
- * Zihpm (test.mk). */
+ * differences between two reads, never a value read once. cycle and instret have
+ * 64 bits, read in two halves: the upper half is read before and after the lower
+ * one, again if it changed in between, and the difference is computed on 64 bits,
+ * with the borrow of the lower half. Every CSR the example writes is saved first
+ * and restored at the end: mcountinhibit, mhpmevent3-6 and the counters
+ * mhpmcounter3-6 with their upper halves (mhpmcounter3h-6h), written back while
+ * they are stopped. mcountinhibit is cleared for the counters used, so that what
+ * the caller left in it does not change the signature. Needs Zicntr and Zihpm
+ * (test.mk). */
 #include "sbst.inc"
 
 SBST_BEGIN
@@ -57,19 +60,39 @@ SBST_BEGIN
     csrw   mhpmcounter4, zero
     csrw   mhpmcounter5, zero
     csrw   mhpmcounter6, zero
+5:  csrr   a4, cycleh           /* cycle, 64 bits: a4 (upper), a1 (lower) */
     csrr   a1, cycle
+    csrr   t2, cycleh
+    bne    a4, t2, 5b           /* the lower half carried into the upper one: again */
+6:  csrr   a5, instreth         /* instret, 64 bits: a5, a2 */
     csrr   a2, instret
+    csrr   t2, instreth
+    bne    a5, t2, 6b
     beq    zero, zero, 1f       /* one branch */
 1:  jal    t1, 2f               /* one jump */
 2:  call   3f                   /* one call... */
     j      4f
 3:  ret                         /* ...and one return */
-4:  csrr   a3, instret
-    sub    a3, a3, a2           /* instructions retired since the first read */
-    SBST_SIG a3
+4:  csrr   t2, instreth         /* instructions retired since the first read */
+    csrr   a3, instret
+    csrr   t0, instreth
+    bne    t2, t0, 4b
+    sub    t0, a3, a2           /* lower half of the difference */
+    sltu   a3, a3, a2           /* borrow */
+    sub    t2, t2, a5
+    sub    t2, t2, a3           /* upper half of the difference: 0 in a short window */
+    SBST_SIG t0
+    SBST_SIG t2
+7:  csrr   t2, cycleh           /* cycles since the first read */
     csrr   a3, cycle
-    sub    a3, a3, a1           /* cycles since the first read */
-    SBST_SIG a3
+    csrr   t0, cycleh
+    bne    t2, t0, 7b
+    sub    t0, a3, a1
+    sltu   a3, a3, a1
+    sub    t2, t2, a4
+    sub    t2, t2, a3
+    SBST_SIG t0
+    SBST_SIG t2
     csrr   a3, hpmcounter3
     SBST_SIG a3
     csrr   a3, hpmcounter4
@@ -77,10 +100,6 @@ SBST_BEGIN
     csrr   a3, hpmcounter5
     SBST_SIG a3
     csrr   a3, hpmcounter6
-    SBST_SIG a3
-    csrr   a3, cycleh           /* the upper halves: 0 in a short program */
-    SBST_SIG a3
-    csrr   a3, instreth
     SBST_SIG a3
 
     csrsi  mcountinhibit, 5     /* stop cycle and instret */
