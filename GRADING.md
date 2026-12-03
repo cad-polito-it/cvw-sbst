@@ -1,7 +1,5 @@
 # Grading
 
-> **Draft.** The weights below are still under discussion.
-
 The same rules hold for every group and are known from the start. There is no
 single coverage threshold and no ranking on absolute coverage: modules differ too
 much in size and difficulty (from about a thousand to almost fifty thousand
@@ -45,9 +43,13 @@ request and the commit to grade, and optionally a zip with what cannot be public
 (raw reports, discarded experiments). The maintainers rerun the fault simulation
 from that commit, with the standard commands, on the reference netlist.
 
+After the delivery, each group discusses its work in an oral discussion with the
+teachers: the group explains its routines, its method and its numbers.
+
 Dates of the 2026-27 edition: groups and GitHub usernames on the course page by
 Monday 7 December 2026; tasks published as issues in the week of 7 December and
-assigned at the lab of Friday 11 December; delivery by Sunday 17 January 2027.
+assigned at the lab of Friday 11 December; delivery by Sunday 17 January 2027;
+the date of the oral discussion is announced on the course page.
 
 ## Weights
 

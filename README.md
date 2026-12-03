@@ -15,12 +15,10 @@ di Torino: work is organized as tasks, one issue each (a module of the core, on
 one configuration), and arrives as pull requests. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to work on a task and
 [`GRADING.md`](GRADING.md) for how contributions are evaluated.
 
-> **Draft.** The structure of this repository is still being defined.
-
 ## Requirements
 
-- The CVW fork [`cad-polito-it/cvw`](https://github.com/cad-polito-it/cvw), branch
-  `tft_sbst`: synthesis, simulation and fault simulation of the course
+- The CVW fork [`cad-polito-it/cvw`](https://github.com/cad-polito-it/cvw), tag
+  `tft_sbst-2026-27`: synthesis, simulation and fault simulation of the course
   configurations (see its `README_tft_lab.md`).
 - Questa, Design Compiler and Z01X on `PATH`; a RISC-V GCC with the `rv32` multilib
   (the CVW flow finds the course toolchain); Python 3.6 or later; GNU make.
@@ -46,7 +44,7 @@ The suite lives inside a CVW checkout, which it finds as its parent folder
 (override with `CVW=<path>`).
 
 ```bash
-git clone --branch tft_sbst https://github.com/cad-polito-it/cvw.git
+git clone --branch tft_sbst-2026-27 https://github.com/cad-polito-it/cvw.git
 cd cvw
 git clone https://github.com/cad-polito-it/cvw-sbst.git
 cd cvw-sbst
