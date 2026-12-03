@@ -10,12 +10,12 @@ whatever you write here can be read by anyone, for good.
    *Task* template: target module, configuration and its reference netlist, fault
    list, example program, baseline numbers and what "done" means. Each task has
    its folder `tests/<task>/` and its fault list `faults/<task>.sff`. The
-   maintainers assign the tasks to the groups, on the course page. To receive
-   your task, one member of the group comments on its issue with the number of
-   the group on the course page and the GitHub username of every member, for
-   example `Group 07: @ann @bob`; the maintainers then assign the issue to you.
-   This comment is what links your group to your GitHub accounts: never write
-   your names here.
+   maintainers assign the tasks to the groups, on the course page, where each
+   group lists the GitHub account of every member. To receive your task, one
+   member of the group comments on its issue with the number of the group, for
+   example `Group 07`, from one of those accounts; the maintainers then assign
+   the issue to you (GitHub lets them assign an issue only to somebody who wrote
+   in it). Never write your names here.
 2. **Start from the example.** Install the reference netlist of the
    configuration (`make install-gate`), run `tests/<task>/example/` on RTL and gate
    level, and grade it with Z01X: you should get the numbers of the issue. Then

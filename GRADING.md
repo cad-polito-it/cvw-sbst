@@ -46,11 +46,12 @@ from that commit, with the standard commands, on the reference netlist.
 After the delivery, each group discusses its work in an oral discussion with the
 teachers: the group explains its routines, its method and its numbers.
 
-Dates of the 2026-27 edition: groups on the course page by Monday 7 December
-2026; tasks published as issues in the week of 7 December and assigned at the
-lab of Friday 11 December, then taken with a comment on the issue
-(CONTRIBUTING.md, "Get a task"); delivery by Sunday 17 January 2027;
-the date of the oral discussion is announced on the course page.
+Dates of the 2026-27 edition: groups on the course page, with the GitHub
+account of every member, by Monday 7 December 2026; tasks published as issues
+in the week of 7 December and assigned at the lab of Friday 11 December, then
+taken with a comment on the issue (CONTRIBUTING.md, "Get a task"); delivery by
+Sunday 17 January 2027; the date of the oral discussion is announced on the
+course page.
 
 ## Weights
 
