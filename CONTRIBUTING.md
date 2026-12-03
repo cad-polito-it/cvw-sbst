@@ -108,8 +108,8 @@ same rules make a self-test usable in the field, next to an application.
 | Write only into your own data section (`SBST_DATA`) and the stack | review |
 | Do not depend on other tests or on their order: the same signature alone and with the others | `make isolation`; every test starts with `a0`–`a7` and `t0`–`t6` at zero |
 | Stay within your declared `MAX_CYCLES` | `make report` |
-| Do not trap unless the test installs its own handler (`SBST_TRAP_BEGIN` and `SBST_TRAP_END` in `sbst.inc`, with `SBST_TRAP_SKIP_HANDLER` or a handler of your own) | `common/trap.S` ends the program and the report names the cause |
-| Turn the FPU on only between `SBST_FPU_BEGIN` and `SBST_FPU_END` (`sbst.inc`), which restore `mstatus.FS` and `fcsr` | review |
+| Do not trap unless the test installs its own handler (`SBST_TRAP_BEGIN` and `SBST_TRAP_END` in `sbst.inc`, which also restore `mepc`, `mcause`, `mtval`, `mstatus.MPP` and `MPIE`; with `SBST_TRAP_SKIP_HANDLER` or a handler of your own) | `common/trap.S` ends the program and the report names the cause |
+| Turn the FPU on only between `SBST_FPU_BEGIN` and `SBST_FPU_END` (`sbst.inc`): the first starts `fcsr` at 0 (round to nearest, no flags), the second restores `mstatus.FS` and `fcsr` as found | review |
 
 ## Reporting results
 

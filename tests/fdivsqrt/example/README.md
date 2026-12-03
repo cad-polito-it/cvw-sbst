@@ -8,6 +8,6 @@ Start from here, run it, grade it, then vary it.
 
 | Configuration | Cycles | Fault list | Coverage (prime faults) |
 |---|---|---|---|
-| `f` | 195 | `faults/fdivsqrt.sff`, 24814 prime faults (47469 in all) | 31.39 %, alone (`TESTS=fdivsqrt/example`, whole program 1178 cycles) |
+| `f` | 205 | `faults/fdivsqrt.sff`, 24814 prime faults (47469 in all) | 31.39 %, alone (`TESTS=fdivsqrt/example`, whole program 1188 cycles) |
 
 Numbers measured on the reference netlist of `f`; the baselines of the task are in its issue.

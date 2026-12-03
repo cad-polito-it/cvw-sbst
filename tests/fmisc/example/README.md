@@ -8,6 +8,6 @@ Start from here, run it, grade it, then vary it.
 
 | Configuration | Cycles | Fault list | Coverage (prime faults) |
 |---|---|---|---|
-| `f` | 364 | `faults/fmisc.sff`, 13084 prime faults (23865 in all) | 31.04 %, alone (`TESTS=fmisc/example`, whole program 1347 cycles) |
+| `f` | 374 | `faults/fmisc.sff`, 13084 prime faults (23865 in all) | 31.07 %, alone (`TESTS=fmisc/example`, whole program 1357 cycles) |
 
 Numbers measured on the reference netlist of `f`; the baselines of the task are in its issue.

@@ -8,6 +8,6 @@ Start from here, run it, grade it, then vary it.
 
 | Configuration | Cycles | Fault list | Coverage (prime faults) |
 |---|---|---|---|
-| `f` | 187 | `faults/fregfile.sff`, 26336 prime faults (39348 in all) | 4.06 %, alone (`TESTS=fregfile/example`, whole program 1170 cycles) |
+| `f` | 197 | `faults/fregfile.sff`, 26336 prime faults (39348 in all) | 4.06 %, alone (`TESTS=fregfile/example`, whole program 1180 cycles) |
 
 Numbers measured on the reference netlist of `f`; the baselines of the task are in its issue.

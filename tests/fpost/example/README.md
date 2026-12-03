@@ -8,6 +8,6 @@ Start from here, run it, grade it, then vary it.
 
 | Configuration | Cycles | Fault list | Coverage (prime faults) |
 |---|---|---|---|
-| `f` | 441 | `faults/fpost.sff`, 9190 prime faults (17083 in all) | 18.45 %, alone (`TESTS=fpost/example`, whole program 1424 cycles) |
+| `f` | 451 | `faults/fpost.sff`, 9190 prime faults (17083 in all) | 18.45 %, alone (`TESTS=fpost/example`, whole program 1434 cycles) |
 
 Numbers measured on the reference netlist of `f`; the baselines of the task are in its issue.
