@@ -202,7 +202,7 @@ rtl-gui gate-gui: all
 report:
 	$(REPORT) report --build $(BUILD) --run $(RUN) $(if $(RECORD),--record)
 
-fault:
+fault: all
 	@test -n "$(FAULTS)" || { echo "The selected tests belong to several tasks ($(TASKS)): choose FAULTS=faults/<task>.sff" >&2; exit 1; }
 	bash $(CVW)/run_zoix_fsim.sh --config $(CVW_CONFIG) --faults $(abspath $(FAULTS))
 	$(REPORT) coverage --build $(BUILD)
