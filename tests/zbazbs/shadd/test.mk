@@ -1,0 +1,2 @@
+REQUIRES = zba
+MAX_CYCLES = 1500

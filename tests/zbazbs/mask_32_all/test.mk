@@ -1,0 +1,2 @@
+REQUIRES = zbs
+MAX_CYCLES = 12000

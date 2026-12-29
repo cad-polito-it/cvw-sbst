@@ -1,0 +1,2 @@
+REQUIRES = zbb zbc
+MAX_CYCLES = 1500
