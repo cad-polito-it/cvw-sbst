@@ -1,3 +1,8 @@
+/* RV32 SHA-256 (Zknh) self-test: sha256sig0/1, sha256sum0/1.
+ *
+ * Straight-line routine applying five fixed operands to all four RV32 SHA-256
+ * instructions and compacting every result into a0 with SBST_SIG.
+ */
 #include "sbst.inc"
 
 .macro SHA256_VEC x

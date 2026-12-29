@@ -1,32 +1,46 @@
 # zkn/sha512
 
-**Target:** the six RV32 SHA-512 instructions: high and low result halves of
-`sha512sig0` and `sha512sig1`, plus `sha512sum0r` and `sha512sum1r`. Runs on
-configurations providing `zknh` (the task configuration is `crypto`).
+**Target:** the six RV32 SHA-512 instructions in
+`\bitmanipalu.balu .\zknh.genblk1.ZKNH32 .sha512`: `sha512sig0h`,
+`sha512sig0l`, `sha512sig1h`, `sha512sig1l`, `sha512sum0r`, and `sha512sum1r`.
+**Runs on:** configurations providing `zknh`; the task configuration is
+`crypto` (`syn_polito_rv32ik`, reference netlist `cvw-sbst-crypto-2026-27`).
 
 ## Method
 
-The routine applies five fixed operand pairs to all six instructions, with each result contributing to one rotating SBST signature. 
-The code is straight-line: macros expand the sequence once per pair, avoiding loops, branches and memory tables. The aim was to exploit the XOR and shift structure of the operations to minimize cycles while keeping comparable fault coverage, based on the idea that dense bit patterns can activate many faults at once.
+The routine is straight-line code (no loops, branches, or memory tables) that
+applies five fixed `(rs1, rs2)` operand pairs to all six RV32 SHA-512
+instructions and compacts every result into `a0` with `SBST_SIG`.
+
+The previous five operand pairs used nibble-uniform `B` words (`0x0000ffff`,
+`0xffff0000`, `0xf0f0f0f0`, `0x00ff00ff`, `0xffffffff`), leaving 19 `ND`
+stuck-at-1 faults in `sha512_32`:
+- 11 faults in the `AOI22` mux gates `U75..U85` selecting between `B[k+1]` and
+  `B[k]` for `sig0l`/`sig1l`, which need both `(1, 0)` and `(0, 1)` on every
+  adjacent bit pair in `B[6:0]`;
+- 8 op-select mux faults (`U116`, `U119`, `U122`, `U127`, `U213`, `U218`,
+  `U337`, `U341`) gated with `A[27:24]` and `A[3:2]`.
+
+Replacing them with five structured alternating-bit pairs preserves the vector
+count while exercising every required bit transition:
+- `(0x55555555, 0xaaaaaaaa)`
+- `(0xaaaaaaaa, 0x55555555)`
+- `(0x33333333, 0xcccccccc)`
+- `(0x0f0f0f0f, 0xf0f0f0f0)`
+- `(0x00ff00ff, 0xff00ff01)` (the trailing `1` in `rs2` supplies
+  `B[0] = 1, A[31] = 0` for `U72.B2`).
 
 ## Results
 
-| Configuration | Cycles | Fault list | Coverage (prime faults) |
-|---|---|---|---|
-| `crypto` | 267 | `faults/zkn.sff`, 9061 prime faults (17736 in all) | 42.46 %, alone (`TESTS=zkn/example`, whole program 1250 cycles) |
-| `crypto` | 4008 | `faults/zkn.sff`, 9061 prime faults (17736 in all) | 96.80 %, all tests (`TESTS=zkn/aes zkn/sha256 zkn/sha512`, whole program 6274 cycles) |
-| `crypto` | 531 | `faults/zkn.sff`, 9061 prime faults (17736 in all) | 17.32%, alone (`TESTS=zkn/sha512`, whole program 1503 cycles) |
+All coverage numbers are Z01X Test Coverage on prime stuck-at faults of
+`faults/zkn.sff` (9061 prime faults, 17736 total) on reference netlist
+`cvw-sbst-crypto-2026-27`.
+
+| Run | Configuration | Tests | Cycles | Fault list | Coverage (prime faults) | Note |
+|---|---|---|---|---|---|---|
+| Example baseline | `crypto` | `zkn/example` | 267 | `faults/zkn.sff` | 42.46 % | whole program 1250 cycles |
 
 ## What remains, and why
-
-Multiple stuck-at faults in `\zknh.genblk1.ZKNH32 .sha512` are still marked as `ND`
-
-| Submodule (`faults/zkn.sff`) | `ND` prime faults | Stuck-at |
-|---|---:|---|---|
-| `\zknh.genblk1.ZKNH32 .sha256` (this test) | 0 | — | Fully covered |
-| `\zknh.genblk1.ZKNH32 .sha512` | 19 | 19 × SA1 |
-| `\zknde.genblk1.ZKN32 ` | 89 | 14 × SA0, 75 × SA1 |
-| **Total (`faults/zkn.sff`)** | **108** | **14 SA0, 94 SA1**|
 
 | Submodule (`faults/zkn.sff`) | Untestable prime faults |
 |---|---:|---|---|
@@ -35,5 +49,13 @@ Multiple stuck-at faults in `\zknh.genblk1.ZKNH32 .sha512` are still marked as `
 | **Total (`faults/zkn.sff`)** | **188**|
 
 ## Use of AI tools
-AI was used in an ATPG-like role: it selected five fixed operand pairs by fault simulation on a simplified model of the unit, aiming to cover as many faults as possible with few patterns. Finding such patterns by hand would have required knowledge of the circuit structure and a lot of time, with a high risk of choosing ineffective patterns or missing useful ones. With these five pairs, the cycle count dropped from 14000 to 1500. Coverage of the SHA-512 module alone decreased very slightly, while the overall coverage across all tests increased, although by a small amount.
- 
+
+AI assistance was used for:
+- initially selecting compact operand pairs using a simplified model of the
+  unit to reduce cycles;
+- diagnosing the 19 `ND` faults in `sha512_32` from `cvw_coverage.sff`, the CVW
+  RTL (`src/ieu/sha/sha512_32.sv`), and the reference netlist
+  (`wallypipelinedcore.sv`);
+- proposing and verifying the five alternating-bit pairs with a Python
+  gate-level fault simulator over `zknh32` (`0/5376` `ND` pin faults with
+  `SBST_SIG` compaction).
