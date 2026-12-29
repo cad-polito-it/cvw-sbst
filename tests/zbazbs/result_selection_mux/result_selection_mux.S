@@ -13,7 +13,8 @@ SBST_BEGIN
     SBST_SIG a3  
     clmulr a3, a1, a2 /*testing again the 0011 because the clmulr goes through different stages respect to clmul, so it finds different faults*/
     SBST_SIG a3
-    clmulr a3, a2, a2 /*to avoid a 0x00000000 as signature*/
+    clmulr a3, a2, a2 /*alternating values through the bit reversal*/
+    SBST_SIG a3
 .endr
     ret
 SBST_END
