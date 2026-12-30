@@ -36,26 +36,37 @@ All coverage numbers are Z01X Test Coverage on prime stuck-at faults of
 `faults/zkn.sff` (9061 prime faults, 17736 total) on reference netlist
 `cvw-sbst-crypto-2026-27`.
 
-| Run | Configuration | Tests | Cycles | Fault list | Coverage (prime faults) | Note |
-|---|---|---|---|---|---|---|
-| Example baseline | `crypto` | `zkn/example` | 267 | `faults/zkn.sff` | 42.46 % | whole program 1250 cycles |
+| Configuration | Cycles | Fault list | Test Coverage |
+|---|---|---|---|
+| `crypto` | 267 | `faults/zkn.sff`, 9061 prime faults (17736 in all) | 42.46 %, alone (`TESTS=zkn/example`, whole program 1250 cycles) |
+| `crypto` | 4182 | `faults/zkn.sff`, 9061 prime faults (17736 in all) | 85.67 %, random baseline `B_rand(10)` at ~same cycles (whole program 5154 cycles) |
+| `crypto` | 4139 | `faults/zkn.sff`, 9061 prime faults (17736 in all) | 99.99 %, all tests (`TESTS=zkn/aes zkn/sha256 zkn/sha512`, whole program 6405 cycles) |
+| `crypto` | 543 | `faults/zkn.sff`, 9061 prime faults (17736 in all) | 17.89 %, alone (`TESTS=zkn/sha512`, whole program 1515 cycles) |
+
+Recovery over the same-cycle random baseline (`B = 85.67 %`, 4182 cycles): `(99.99 - 85.67) / (100 - 85.67) = 99.93 %` (with 43 fewer test cycles).
 
 ## What remains, and why
 
-| Submodule (`faults/zkn.sff`) | Untestable prime faults |
-|---|---:|---|---|
-| `UT` | 122 |
-| `UB` | 66 |
-| **Total (`faults/zkn.sff`)** | **188**|
+No `ND` or untestable faults remain under `\zknh.genblk1.ZKNH32 .sha512`
+
+| Status (`\zknh.genblk1.ZKNH32 .sha512`) | Prime faults |
+|---|---:|
+| `UT` | 0 |
+| `UB` | 0 |
+| `ND` | 0 |
+| **Total** | **0** |
 
 ## Use of AI tools
 
 AI assistance was used for:
 - initially selecting compact operand pairs using a simplified model of the
   unit to reduce cycles;
-- diagnosing the 19 `ND` faults in `sha512_32` from `cvw_coverage.sff`, the CVW
-  RTL (`src/ieu/sha/sha512_32.sv`), and the reference netlist
-  (`wallypipelinedcore.sv`);
-- proposing and verifying the five alternating-bit pairs with a Python
-  gate-level fault simulator over `zknh32` (`0/5376` `ND` pin faults with
-  `SBST_SIG` compaction).
+- Antigravity AI was used for diagnosing the 19 `ND` faults in `sha512_32` from
+  `cvw_coverage.sff`, the CVW RTL (`src/ieu/sha/sha512_32.sv`), and the
+  reference netlist (`wallypipelinedcore.sv`), and for proposing and verifying
+  the five alternating-bit pairs with a Python gate-level fault simulator over
+  `zknh32` (`0/5376` `ND` pin faults with `SBST_SIG` compaction).
+
+All commands and tooling (`make rtl`, `make isolation`, `make gate`, and
+`make fault` on `cvw-sbst-crypto-2026-27`) were run and verified by hand on the
+remote simulation server.

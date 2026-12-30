@@ -43,17 +43,39 @@ the synthesized `ZKN32` block while keeping cycle overhead small:
    lanes `(i, j)` sees `(1, 0)` on every bit position.
 
 ## Results
-
 All coverage numbers are Z01X Test Coverage on prime stuck-at faults of
 `faults/zkn.sff` (9061 prime faults, 17736 total) on reference netlist
 `cvw-sbst-crypto-2026-27`.
 
-| Run | Configuration | Tests | Cycles | Fault list | Coverage (prime faults) | Note |
-|---|---|---|---|---|---|---|
-| Example baseline | `crypto` | `zkn/example` | 267 | `faults/zkn.sff` | 42.46 % | whole program 1250 cycles |
+| Configuration | Cycles | Fault list | Test Coverage |
+|---|---|---|---|
+| `crypto` | 267 | `faults/zkn.sff`, 9061 prime faults (17736 in all) | 42.46 %, alone (`TESTS=zkn/example`, whole program 1250 cycles) |
+| `crypto` | 4182 | `faults/zkn.sff`, 9061 prime faults (17736 in all) | 85.67 %, random baseline `B_rand(10)` at ~same cycles (whole program 5154 cycles) |
+| `crypto` | 4139 | `faults/zkn.sff`, 9061 prime faults (17736 in all) | 99.99 %, all tests (`TESTS=zkn/aes zkn/sha256 zkn/sha512`, whole program 6405 cycles) |
+| `crypto` | 3233 | `faults/zkn.sff`, 9061 prime faults (17736 in all) | 67.26 %, alone (`TESTS=zkn/aes`, whole program 4205 cycles) |
+
+Recovery over the same-cycle random baseline (`B = 85.67 %`, 4182 cycles): `(99.99 - 85.67) / (100 - 85.67) = 99.93 %` (with 43 fewer test cycles).
 
 ## What remains, and why
+Only one fault remains undetected under `\zknde.genblk1.ZKN32 .\genblk2.aes32e `; after following it by hand it was demonstrated to be redundant and therefore not detectable. 
+The interested path comes from the sbox module, while the RTL is not particularly useful, the synthesized netlist is easy enough to follow and break it down. 
+The undetected fault is `\zknde.genblk1.ZKN32 .\genblk2.aes32e .sbox.U215.A2` stuck-at-1. In particular, this is a NAND gate fed directly by the input operand's bits 6 and 7 (`a[6]` and `a[7]`). The affected input is `A2` (`a[7]`), and its output (`U215.ZN`) feeds only `U357.B2` (`AOI221`). Two paths are related to this fault: 
+`Path 1`: NAND2(a[6], a[7] {SA1}) -> U357.B2 (AOI221) 
+`Path 2`: [not(a[6]) AND not(a[7])] NOR [a[6] AND not(a[7])] -> U357.B1 (AOI221)
+Exciting `U215.A2` SA1 requires `a[7] = 0` (and `a[6] = 1`). The second path is always 0 when `a[7]` is 0. Therefore `(B1 & B2)` is always 0 regardless of the value of the first path. 
+
+| Status (`\zknde.genblk1.ZKN32 `) | Prime faults |
+|---|---:|
+| `UT` | 122 |
+| `UB` | 66 |
+| `ND` | 1 |
+| **Total** | **189** |
+
+These `UT` and `UB` faults come from hardwired `1'b0` inputs in the RV32 AES blocks (`aes32e`, `aes32d`, and `aesinvmixcolumns8`) and are excluded from Test Coverage.
 
 ## Use of AI tools
-Copilot AI (integrated with VSCode) was used to draft an initial version of the tests, by resorting to a loop that aimed to exercise all bytes patterns in each AES instruction. 
-Claude AI was then used to recommend suggestions on how to improve the cycle count. The implementation was done by hand (Instead of exercising each instruction with all the vectors, each vector went through a full AES encryption/decryption round).
+Copilot AI (integrated with VSCode, using Fusion) was used to draft an initial version of the tests, by resorting to a loop that aimed to exercise all bytes patterns in each AES instruction. 
+Claude (Sonnet 5.5) was then used to recommend suggestions on how to improve the cycle count. The implementation was done by hand (Instead of exercising each instruction with all the vectors, each vector went through a full AES encryption/decryption round).
+Antigravity AI was then used to classify and cover all the remaining ND faults. The only remaining ND fault was then proved undetectable (redundant logic) by hand. 
+Moreover, AI was generally used to improve readability of the READMEs and find any missing requirements.
+All the commands and tooling were run by hand on the remote environment, the AI never interacted with the remote server. 

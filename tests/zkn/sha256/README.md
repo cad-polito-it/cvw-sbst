@@ -22,18 +22,26 @@ All coverage numbers are Z01X Test Coverage on prime stuck-at faults of
 `faults/zkn.sff` (9061 prime faults, 17736 total) on reference netlist
 `cvw-sbst-crypto-2026-27`.
 
-| Run | Configuration | Tests | Cycles | Fault list | Coverage (prime faults) | Note |
-|---|---|---|---|---|---|---|
-| Example baseline | `crypto` | `zkn/example` | 267 | `faults/zkn.sff` | 42.46 % | whole program 1250 cycles |
+| Configuration | Cycles | Fault list | Test Coverage |
+|---|---|---|---|
+| `crypto` | 267 | `faults/zkn.sff`, 9061 prime faults (17736 in all) | 42.46 %, alone (`TESTS=zkn/example`, whole program 1250 cycles) |
+| `crypto` | 4182 | `faults/zkn.sff`, 9061 prime faults (17736 in all) | 85.67 %, random baseline `B_rand(10)` at ~same cycles (whole program 5154 cycles) |
+| `crypto` | 4139 | `faults/zkn.sff`, 9061 prime faults (17736 in all) | 99.99 %, all tests (`TESTS=zkn/aes zkn/sha256 zkn/sha512`, whole program 6405 cycles) |
+| `crypto` | 363 | `faults/zkn.sff`, 9061 prime faults (17736 in all) | 15.57 %, alone (`TESTS=zkn/sha256`, whole program 1335 cycles) |
+
+Recovery over the same-cycle random baseline (`B = 85.67 %`, 4182 cycles): `(99.99 - 85.67) / (100 - 85.67) = 99.93 %` (with 43 fewer test cycles).
 
 
 ## What remains, and why
 
-| Submodule (`faults/zkn.sff`) | Untestable prime faults |
-|---|---:|---|---|
-| `UT` | 122 |
-| `UB` | 66 |
-| **Total (`faults/zkn.sff`)** | **188**|
+No `ND` or untestable faults remain under `\zknh.genblk1.ZKNH32 .sha256`
+
+| Status (`\zknh.genblk1.ZKNH32 .sha256`) | Prime faults |
+|---|---:|
+| `UT` | 0 |
+| `UB` | 0 |
+| `ND` | 0 |
+| **Total** | **0** |
 
 ## Use of AI tools
 
@@ -41,6 +49,10 @@ AI assistance was used for:
 - selecting the five fixed operands for SHA-256 by fault simulation on a
   simplified model of the unit, reducing the test from 4911 to 363 cycles with
   the same coverage;
-- verifying with a Python gate-level fault simulator over `zknh32` that the
-  five operands leave zero `ND` pin faults in `sha256` and `resultmux` alongside
-  the updated `zkn/sha512` vectors.
+- Antigravity AI was used to verify with a Python gate-level fault simulator
+  over `zknh32` that the five operands leave zero `ND` pin faults in `sha256`
+  and `resultmux` alongside the updated `zkn/sha512` vectors.
+
+All commands and tooling (`make rtl`, `make isolation`, `make gate`, and
+`make fault` on `cvw-sbst-crypto-2026-27`) were run and verified by hand on the
+remote simulation server.
