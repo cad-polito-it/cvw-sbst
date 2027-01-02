@@ -44,15 +44,14 @@ No `ND` or untestable faults remain under `\zknh.genblk1.ZKNH32 .sha256`
 | **Total** | **0** |
 
 ## Use of AI tools
+Copilot AI, integrated into VSCode and using Fusion, was employed to build an initial version of the program. This version complied with the brute-force approach and was designed with the aim of exercising all byte patterns in the SHA-256 instructions, relying on a loop to achieve this goal.
 
-AI assistance was used for:
-- selecting the five fixed operands for SHA-256 by fault simulation on a
-  simplified model of the unit, reducing the test from 4911 to 363 cycles with
-  the same coverage;
-- Antigravity AI was used to verify with a Python gate-level fault simulator
-  over `zknh32` that the five operands leave zero `ND` pin faults in `sha256`
-  and `resultmux` alongside the updated `zkn/sha512` vectors.
+Subsequently, Claude (Sonnet 5.6) was used to improve the test patterns on a manually modified version of the program. Through fault simulation on its own simplified version of the model, Claude was able to identify five fixed operands, which allow the same coverage to be retained while greatly reducing the number of cycles.
+  
+Antigravity AI was used to verify with a Python gate-level fault simulator over `zknh32` that the five operands leave zero `ND` pin faults in `sha256` and `resultmux` alongside the updated `zkn/sha512` vectors.
 
 All commands and tooling (`make rtl`, `make isolation`, `make gate`, and
 `make fault` on `cvw-sbst-crypto-2026-27`) were run and verified by hand on the
 remote simulation server.
+
+Furthermore, ChatGPT (GPT-6) was used to improve the readability of the README, starting from a hand-written version.
